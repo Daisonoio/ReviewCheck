@@ -56,6 +56,8 @@ Copy `skills/reviewcheck/` into the skills folder your assistant reads: `.claude
 (Claude Code), `.github/skills/` (GitHub Copilot), `.opencode/skills/` (OpenCode), or
 `.agents/skills/` (read by several tools, OpenCode included).
 
+Then, in a repository with changes, ask: *"review my changes with ReviewCheck"*.
+
 ## Roadmap
 
 | Step | Status |
