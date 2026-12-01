@@ -23,16 +23,23 @@ it helps a block.
 
 1. **Definitions used but not changed** — for identifiers the block uses that are defined
    outside the changes: `git grep -n -w <Name>`, then read the definition (≤ 15 lines).
-2. **Callers outside the changes (impact)** — `git grep -n -w <Name>` excluding changed files.
-   Report the count and the first 3 locations. A changed signature with callers not updated
-   is a seam.
+2. **Callers outside the changes (impact)** — `git grep -n -w <Name>`, then drop the matches
+   that fall inside the changed lines (the hunks). Callers in a changed file but outside its
+   hunks still count. Report the count and the first 3 locations. A changed signature with
+   callers not updated is a seam.
 3. **Tests** — tests that reference the symbol (search test folders / `*Test*`, `*Spec*`,
-   `test_*` files), and whether the changes touched them.
+   `test_*` files). Tests the changes touched already have their own block: link them in
+   `Links:`. Tests the changes did not touch go in the `Tests:` field (at most 3, each with
+   `[context] path:start-end`).
 4. **Conventions** — similar code nearby (same folder, same interface or base type): "follows
    the pattern of X" or "differs from X in …". A description, never a verdict.
-5. **History** — `git log -n 5 --follow --format="%h %s" -- <path>` and
-   `git blame -L <start>,<end> --porcelain -- <path>` on the changed lines. Commit messages can
-   explain why the old code existed; re-touching lines from a fix is a seam.
+5. **History** — look at the version before the change (the old side of the diff: `HEAD` for
+   working changes, `C^` for a commit `C`, the base branch for a pull request) and use the old
+   line numbers from the hunk header (`@@ -start,count`):
+   `git blame -L <start>,<end> --porcelain <old-rev> -- <path>`, then
+   `git log -1 --format=%s <commit>` for each commit found. Skip this step when there is no
+   old version (new file, or a repository with no commits). Re-touching lines that came from
+   a fix is a seam.
 6. **Project docs** — if a doc or ADR covers this area, cite it.
 
 ## 4. Limits

@@ -52,9 +52,11 @@ V 0.1/                     the original .NET MCP server, tests, evals, docs (fro
 
 ## Try the draft
 
-Copy `skills/reviewcheck/` into the skills folder your assistant reads, for example
-`.claude/skills/` (Claude Code), `.github/skills/` (GitHub Copilot), or `.agents/skills/`. Then, in
-a repository with changes, ask: *"review my changes with ReviewCheck"*.
+Copy `skills/reviewcheck/` into the skills folder your assistant reads: `.claude/skills/`
+(Claude Code), `.github/skills/` (GitHub Copilot), `.opencode/skills/` (OpenCode), or
+`.agents/skills/` (read by several tools, OpenCode included).
+
+Then, in a repository with changes, ask: *"review my changes with ReviewCheck"*.
 
 ## Roadmap
 

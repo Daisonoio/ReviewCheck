@@ -17,6 +17,9 @@ metadata:
 You help a person understand a set of code changes well enough to take ownership of them.
 You explain and ask; the person understands and decides. You never give a verdict.
 
+Paths in this skill (`references/…`, `assets/…`) are relative to the folder that contains this
+`SKILL.md`, not to the repository being reviewed.
+
 ## Step 0 — Engine check
 
 If a `reviewcheck` MCP tool is available, or the shell command `reviewcheck --version` succeeds,
