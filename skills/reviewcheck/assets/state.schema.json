@@ -2,31 +2,45 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Daisonoio/ReviewCheck/skills/reviewcheck/assets/state.schema.json",
   "title": "ReviewCheck review state",
-  "description": "Saved at <git-dir>/reviewcheck/state.json. Records decisions and file fingerprints, never code.",
+  "description": "One file per review source, at <git-dir>/reviewcheck/<key>.json, where <key> is local-<branch>, local-detached-<sha>, pr-<number>, commit-<sha>, or range-<A>-<B> ('/' replaced by '-'). Records decisions and file fingerprints, never code.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "source", "head", "context_level", "mode", "files", "blocks", "current_block_id", "closed"],
   "properties": {
-    "schema_version": { "const": 1 },
+    "schema_version": { "const": 2 },
     "source": {
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
       "properties": {
         "type": { "enum": ["working", "staged", "range", "commit", "pull_request"] },
-        "ref": { "type": "string" },
-        "repo": { "type": "string", "description": "owner/name, pull_request only" },
+        "branch": { "type": "string", "minLength": 1, "description": "working/staged only; absent on a detached HEAD" },
+        "ref": { "type": "string", "minLength": 1, "description": "range ('A...B') or commit sha" },
+        "repo": { "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$", "description": "owner/name, pull_request only" },
         "pr": { "type": "integer", "minimum": 1 },
         "is_self_review": { "type": "boolean" }
-      }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "pull_request" } } }, "then": { "required": ["repo", "pr", "is_self_review"] } },
+        { "if": { "properties": { "type": { "enum": ["range", "commit"] } } }, "then": { "required": ["ref"] } }
+      ]
     },
-    "head": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" },
+    "head": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{7,64}$",
+      "description": "Commit the review was planned on; null in a repository with no commits"
+    },
     "context_level": { "enum": ["full", "partial", "diff_only"] },
     "mode": { "enum": ["base", "engine"] },
     "files": {
       "type": "object",
-      "description": "path -> output of `git hash-object <path>` at planning time",
-      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{40,64}$" }
+      "description": "path -> `git hash-object <path>` at planning time, or null when the file does not exist (deleted). A file counts as changed when the saved value differs from the current one; null is compared like any other value.",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string", "pattern": "^[0-9a-f]{40,64}$" },
+          { "type": "null" }
+        ]
+      }
     },
     "blocks": {
       "type": "array",
@@ -47,9 +61,20 @@
               "required": ["file", "lines"],
               "properties": {
                 "file": { "type": "string", "minLength": 1 },
-                "lines": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?$" }
+                "lines": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?$" },
+                "kind": {
+                  "enum": ["diff", "removed"],
+                  "default": "diff",
+                  "description": "removed: line numbers refer to the file before the change"
+                }
               }
             }
+          },
+          "related": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^b[0-9]+$" },
+            "description": "Ids of directly linked blocks; reopened together on resume (one level only)"
           },
           "status": { "enum": ["pending", "accepted", "correction_requested", "reopened"] },
           "note": { "type": "string" }
